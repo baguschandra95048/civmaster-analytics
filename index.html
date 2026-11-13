@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CivMaster Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#14233c;--mute:#5b6b80;--line:#cfd6df;--accent:#f2b705;--accent-ink:#14233c;--good:#17803d;--bad:#b42318;--warn:#a15c00;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1623;--panel:#16233a;--ink:#e8edf5;--mute:#9aa9bf;--line:#2b3b57;--good:#4ade80;--bad:#f87171;--warn:#fbbf24}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.lbl{font-size:12px;color:var(--mute);display:block;margin-bottom:3px}
+input,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;width:100%;font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn{background:var(--accent);color:var(--accent-ink);font-weight:600;padding:8px 14px;border-radius:4px;border:0;cursor:pointer}
+.btn2{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 14px;border-radius:4px;cursor:pointer}
+.tab{padding:10px 16px;border-bottom:3px solid transparent;color:var(--mute);font-weight:500;background:none;border-top:0;border-left:0;border-right:0;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+table.t{width:100%;border-collapse:collapse}
+table.t th{text-align:left;font-weight:600;font-size:12px;color:var(--mute);padding:8px;border-bottom:1px solid var(--line)}
+table.t td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll-x{overflow-x:auto;max-width:100%}
+.kpi{padding:14px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.x{background:none;border:0;color:var(--bad);cursor:pointer;font-size:16px}
+
+/* Laporan (A4) */
+.sheet{width:210mm;max-width:100%;margin:0 auto;background:#fff;color:#111;box-shadow:0 2px 14px rgba(0,0,0,.25);padding:25mm 20mm 25mm 30mm;font-family:'Source Serif 4',Georgia,'Times New Roman',serif;font-size:12pt;line-height:1.6;box-sizing:border-box}
+.sheet h1{font-size:20pt;text-align:center;font-weight:700;line-height:1.3;margin:0}
+.sheet h2{font-size:14pt;font-weight:700;text-align:center;margin:0 0 14pt}
+.sheet h3{font-size:12pt;font-weight:700;margin:14pt 0 6pt}
+.sheet p{text-align:justify;text-indent:10mm;margin:0 0 8pt}
+.sheet table{width:100%;border-collapse:collapse;font-size:10pt;margin:6pt 0 4pt;line-height:1.35}
+.sheet th,.sheet td{border:1px solid #333;padding:3pt 5pt}
+.sheet th{background:#e9e9e9}
+.sheet .num{text-align:right}
+.sheet figure{margin:8pt 0;text-align:center}
+.sheet figure img{max-width:100%;height:auto}
+.sheet figcaption,.sheet .cap{font-size:10pt;text-align:center;margin:4pt 0 10pt}
+.cover{min-height:230mm;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+.chapter{margin-top:20pt}
+@media (max-width:820px){.sheet{padding:18px;font-size:11pt}}
+@media print{
+ @page{size:A4;margin:25mm 20mm 25mm 30mm}
+ html,body{background:#fff!important}
+ .no-print{display:none!important}
+ #view-dash{display:none!important}
+ #view-report{display:block!important}
+ :root{padding:0}
+ .sheet{box-shadow:none;width:auto;margin:0;padding:0}
+ .cover{min-height:0;height:235mm;break-after:page}
+ .chapter{break-before:page;margin-top:0}
+ h2,h3{break-after:avoid}
+ figure,table,tr,.keep{break-inside:avoid}
+ thead{display:table-header-group}
+ .sheet p{orphans:3;widows:3}
+}
+</style>
+</head>
+<body>
+<header class="no-print" style="background:var(--panel);border-bottom:1px solid var(--line)">
+ <div class="max-w-6xl mx-auto px-4 pt-3 flex flex-wrap items-end justify-between gap-2">
+  <div class="pb-2"><div style="font-weight:600;font-size:18px">CivMaster Analytics</div><div style="color:var(--mute);font-size:12px">RAB, Kurva S, dan laporan proyek konstruksi</div></div>
+  <nav role="tablist" class="flex">
+   <button class="tab" role="tab" id="tab-dash" aria-selected="true">Dasbor proyek</button>
+   <button class="tab" role="tab" id="tab-report" aria-selected="false">Laporan</button>
+  </nav>
+ </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-5">
+<!-- DASBOR -->
+<div id="view-dash" class="space-y-5 no-print">
+ <section class="panel p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+  <div class="md:col-span-2"><label class="lbl" for="p-name">Nama proyek</label><input id="p-name"></div>
+  <div><label class="lbl" for="p-loc">Lokasi</label><input id="p-loc"></div>
+  <div><label class="lbl" for="p-author">Penyusun</label><input id="p-author"></div>
+ </section>
+
+ <details class="panel p-4"><summary style="cursor:pointer;font-weight:600">Cara pakai (4 langkah)</summary><ol style="margin:10px 0 0 18px;list-style:decimal;line-height:1.7"><li>Isi nama proyek, lokasi, dan penyusun di bagian atas.</li><li>Tambah item pekerjaan di RAB. Total, bobot, dan PPN 11% terhitung otomatis.</li><li>Di Progres mingguan, klik “Buat kurva rencana otomatis” atau isi persen rencana per minggu, lalu isi realisasi tiap minggu berjalan.</li><li>Buka tab Laporan, cek hasilnya, lalu klik “Ekspor PDF” dan pilih “Simpan sebagai PDF”.</li></ol></details>
+ <section class="panel grid grid-cols-2 md:grid-cols-4" aria-label="Ringkasan">
+  <div class="kpi"><span class="lbl">Total RAB</span><b id="k-bac">-</b></div>
+  <div class="kpi"><span class="lbl">Progres aktual / rencana</span><b id="k-prog">-</b></div>
+  <div class="kpi"><span class="lbl">SPI minggu terakhir</span><b id="k-spi">-</b></div>
+  <div class="kpi"><span class="lbl">Status jadwal</span><b id="k-status" style="font-size:18px">-</b></div>
+ </section>
+
+ <section class="panel p-4">
+  <h2 style="font-weight:600;font-size:16px;margin-bottom:10px">Rencana anggaran biaya</h2>
+  <form id="f-item" class="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+   <div class="md:col-span-2"><label class="lbl" for="i-cat">Kategori</label><select id="i-cat"><option>Struktur</option><option>Arsitektur</option><option>MEP</option><option>Lain-lain</option></select></div>
+   <div class="col-span-2 md:col-span-3"><label class="lbl" for="i-desc">Uraian pekerjaan</label><input id="i-desc" required placeholder="Beton K-300 kolom"></div>
+   <div class="md:col-span-1"><label class="lbl" for="i-unit">Satuan</label><input id="i-unit" required placeholder="m³"></div>
+   <div class="md:col-span-2"><label class="lbl" for="i-vol">Volume</label><input id="i-vol" type="number" min="0" step="any" required></div>
+   <div class="md:col-span-2"><label class="lbl" for="i-price">Harga satuan (Rp)</label><input id="i-price" type="number" min="0" step="any" required></div>
+   <div class="col-span-2 md:col-span-2"><button class="btn w-full" type="submit">Tambah item</button></div>
+  </form>
+  <div class="scroll-x mt-3"><table class="t" id="t-rab"></table></div>
+ </section>
+
+ <section class="panel p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><h2 style="font-weight:600;font-size:16px">Jadwal Gantt</h2><button class="btn2" type="button" id="b-gplan">Buat Kurva S rencana dari Gantt</button></div><div class="scroll-x"><div id="gantt"></div></div><div class="scroll-x mt-3"><table class="t" id="t-gantt"></table></div><p style="color:var(--mute);font-size:12px;margin-top:8px">Pilih “Setelah pekerjaan” untuk menghubungkan tugas (selesai lalu mulai). Batang merah adalah jalur kritis: jika terlambat, seluruh proyek ikut mundur.</p></section>
+ <section class="grid lg:grid-cols-3 gap-5">
+  <div class="panel p-4 lg:col-span-2">
+   <h2 style="font-weight:600;font-size:16px;margin-bottom:8px">Kurva S: rencana dan realisasi</h2>
+   <div style="position:relative;height:300px"><canvas id="c-s" aria-label="Grafik Kurva S"></canvas></div>
+  </div>
+  <div class="panel p-4">
+   <h2 style="font-weight:600;font-size:16px;margin-bottom:8px">Indikator EVM</h2>
+   <dl id="evm" class="space-y-2"></dl>
+   <p style="color:var(--mute);font-size:12px;margin-top:10px">SPI = EV ÷ PV. Nilai 1,00 atau lebih berarti pekerjaan sesuai atau lebih cepat dari jadwal.</p>
+  </div>
+ </section>
+
+ <section class="panel p-4">
+  <h2 style="font-weight:600;font-size:16px;margin-bottom:10px">Progres mingguan (kumulatif)</h2>
+  <form id="f-week" class="grid grid-cols-2 md:grid-cols-5 gap-2 items-end">
+   <div><label class="lbl" for="w-n">Minggu ke-</label><input id="w-n" type="number" min="1" step="1" required></div>
+   <div><label class="lbl" for="w-plan">Rencana (%)</label><input id="w-plan" type="number" min="0" max="100" step="any" required></div>
+   <div><label class="lbl" for="w-act">Realisasi (%), kosongkan jika belum ada</label><input id="w-act" type="number" min="0" max="100" step="any"></div>
+   <div class="col-span-2 md:col-span-2 flex gap-2"><button class="btn flex-1" type="submit">Simpan minggu</button><button class="btn2" type="button" id="b-reset">Muat contoh</button></div>
+  </form>
+  <div class="flex flex-wrap items-end gap-2 mt-3"><div style="width:170px"><label class="lbl" for="g-dur">Durasi proyek (minggu)</label><input id="g-dur" type="number" min="2" max="104" value="10"></div><button class="btn2" type="button" id="b-gen">Buat kurva rencana otomatis</button></div>
+  <div class="scroll-x mt-3"><table class="t" id="t-week"></table></div>
+ </section>
+</div>
+
+<!-- LAPORAN -->
+<div id="view-report" style="display:none">
+ <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-4">
+  <p style="color:var(--mute)">Pratinjau A4. Data RAB, Kurva S, dan SPI diambil dari dasbor.</p>
+  <button class="btn" id="b-print">Ekspor PDF</button>
+ </div>
+ <article class="sheet" id="sheet"></article>
+</div>
+</main>
+
+<script>
+const KEY='civmaster.v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>'Rp\u00a0'+Math.round(n).toLocaleString('id-ID');
+const f2=n=>n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f1=n=>n.toLocaleString('id-ID',{maximumFractionDigits:1});
+const CATS=['Struktur','Arsitektur','MEP','Lain-lain'];
+
+function seed(){return{
+ proj:{name:'Pembangunan Gedung Laboratorium Teknik Sipil 3 Lantai',loc:'Semarang, Jawa Tengah',author:'Nama Mahasiswa'},
+ items:[
+  {id:1,cat:'Struktur',desc:'Galian tanah pondasi',unit:'m³',vol:420,price:85000},
+  {id:2,cat:'Struktur',desc:'Beton K-300 pondasi dan sloof',unit:'m³',vol:96,price:1450000},
+  {id:3,cat:'Struktur',desc:'Beton K-300 kolom dan balok',unit:'m³',vol:140,price:1580000},
+  {id:4,cat:'Struktur',desc:'Pembesian',unit:'kg',vol:18500,price:16500},
+  {id:5,cat:'Arsitektur',desc:'Pasangan dinding bata ringan',unit:'m²',vol:1250,price:165000},
+  {id:6,cat:'Arsitektur',desc:'Lantai keramik 60×60',unit:'m²',vol:980,price:285000},
+  {id:7,cat:'Arsitektur',desc:'Pengecatan dinding',unit:'m²',vol:2400,price:48000},
+  {id:8,cat:'MEP',desc:'Instalasi listrik dan plumbing',unit:'ls',vol:1,price:215000000}],
+ weeks:[[1,4,3],[2,10,8],[3,20,16],[4,32,27],[5,45,38],[6,58,null],[7,70,null],[8,82,null],[9,92,null],[10,100,null]].map(a=>({w:a[0],plan:a[1],act:a[2]}))}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.items||!S.weeks||!S.proj)S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function calc(){
+ const bac=S.items.reduce((a,i)=>a+i.vol*i.price,0);
+ const done=S.weeks.filter(w=>w.act!=null).sort((a,b)=>a.w-b.w);
+ const last=done[done.length-1]||null;
+ let r={bac,last,spi:null,pv:0,ev:0,sv:0};
+ if(last){r.pv=last.plan/100*bac;r.ev=last.act/100*bac;r.sv=r.ev-r.pv;r.spi=last.plan>0?last.act/last.plan:null}
+ return r}
+function status(spi){
+ if(spi==null)return{t:'Belum ada data',c:'var(--mute)'};
+ if(spi>=1)return{t:spi>1.0001?'Lebih cepat dari jadwal':'Sesuai jadwal',c:'var(--good)'};
+ if(spi>=0.9)return{t:'Sedikit terlambat',c:'var(--warn)'};
+ return{t:'Terlambat',c:'var(--bad)'}}
+
+/* ---------- Dasbor ---------- */
+function renderItems(){
+ let h='<thead><tr><th>Kategori</th><th>Uraian</th><th>Sat.</th><th class="num">Volume</th><th class="num">Harga satuan</th><th class="num">Jumlah</th><th class="num">Bobot</th><th></th></tr></thead><tbody>';
+ const bac=calc().bac;
+ S.items.forEach(i=>{const j=i.vol*i.price;
+  h+=`<tr><td>${esc(i.cat)}</td><td>${esc(i.desc)}</td><td>${esc(i.unit)}</td><td class="num">${i.vol.toLocaleString('id-ID')}</td><td class="num">${rp(i.price)}</td><td class="num">${rp(j)}</td><td class="num">${bac?f2(j/bac*100):'0,00'}%</td><td><button class="x" data-del="${i.id}" aria-label="Hapus ${esc(i.desc)}">×</button></td></tr>`});
+ CATS.forEach(c=>{const s=S.items.filter(i=>i.cat===c).reduce((a,i)=>a+i.vol*i.price,0);
+  if(s)h+=`<tr style="color:var(--mute)"><td colspan="5">Subtotal ${c}</td><td class="num">${rp(s)}</td><td class="num">${f2(s/bac*100)}%</td><td></td></tr>`});
+ h+=`<tr style="font-weight:600"><td colspan="5">Total RAB</td><td class="num">${rp(bac)}</td><td class="num">${bac?'100,00%':''}</td><td></td></tr><tr style="color:var(--mute)"><td colspan="5">PPN 11%</td><td class="num">${rp(bac*.11)}</td><td></td><td></td></tr><tr style="font-weight:600"><td colspan="5">Total + PPN</td><td class="num">${rp(bac*1.11)}</td><td></td><td></td></tr></tbody>`;
+ if(!S.items.length)h='<tbody><tr><td style="padding:16px;color:var(--mute)">Belum ada item. Isi form di atas untuk menyusun RAB.</td></tr></tbody>';
+ $('t-rab').innerHTML=h}
+function renderWeeks(){
+ const ws=[...S.weeks].sort((a,b)=>a.w-b.w);
+ let h='<thead><tr><th>Minggu</th><th class="num">Rencana (%)</th><th class="num">Realisasi (%)</th><th class="num">Deviasi (%)</th><th class="num">SPI</th><th></th></tr></thead><tbody>';
+ ws.forEach(w=>{const has=w.act!=null;
+  h+=`<tr><td>M${w.w}</td><td class="num">${f1(w.plan)}</td><td class="num">${has?f1(w.act):'-'}</td><td class="num">${has?f1(w.act-w.plan):'-'}</td><td class="num">${has&&w.plan>0?f2(w.act/w.plan):'-'}</td><td><button class="x" data-wdel="${w.w}" aria-label="Hapus minggu ${w.w}">×</button></td></tr>`});
+ if(!ws.length)h='<tbody><tr><td style="padding:16px;color:var(--mute)">Belum ada data mingguan. Masukkan persentase kumulatif rencana dan realisasi.</td></tr></tbody>';
+ $('t-week').innerHTML=h;
+ $('w-n').value=ws.length?ws[ws.length-1].w+1:1}
+function renderKPI(){
+ const r=calc(),st=status(r.spi);
+ $('k-bac').textContent=rp(r.bac);
+ $('k-prog').textContent=r.last?`${f1(r.last.act)}% / ${f1(r.last.plan)}%`:'-';
+ $('k-spi').textContent=r.spi!=null?f2(r.spi):'-';
+ $('k-spi').style.color=st.c;
+ $('k-status').textContent=st.t;$('k-status').style.color=st.c;
+ const row=(a,b)=>`<div class="flex justify-between gap-2" style="border-bottom:1px solid var(--line);padding-bottom:6px"><dt style="color:var(--mute)">${a}</dt><dd class="num" style="font-weight:500">${b}</dd></div>`;
+ $('evm').innerHTML=r.last?row('Minggu acuan','M'+r.last.w)+row('BAC (total RAB)',rp(r.bac))+row('PV (nilai rencana)',rp(r.pv))+row('EV (nilai capaian)',rp(r.ev))+row('SV (EV − PV)',rp(r.sv))+row('SPI',`<span style="color:${st.c}">${r.spi!=null?f2(r.spi):'-'}</span>`):'<p style="color:var(--mute)">Isi realisasi minggu pertama untuk menghitung SPI.</p>'}
+function chartData(){
+ const ws=[...S.weeks].sort((a,b)=>a.w-b.w);
+ return{labels:ws.map(w=>'M'+w.w),plan:ws.map(w=>w.plan),act:ws.map(w=>w.act)}}
+function mkChart(el,opt){
+ const d=chartData();
+ return new Chart(el,{type:'line',data:{labels:d.labels,datasets:[
+  {label:'Rencana',data:d.plan,borderColor:opt.c1,backgroundColor:opt.c1,borderDash:opt.dash,borderWidth:2,tension:.35,pointRadius:3},
+  {label:'Realisasi',data:d.act,borderColor:opt.c2,backgroundColor:opt.c2,borderWidth:2.5,tension:.35,pointRadius:3,spanGaps:false}]},
+  options:Object.assign({animation:opt.anim,plugins:{legend:{position:'bottom',labels:{color:opt.t}}},
+   scales:{y:{min:0,max:100,title:{display:true,text:'Progres kumulatif (%)',color:opt.t},ticks:{color:opt.t},grid:{color:opt.g}},x:{title:{display:true,text:'Minggu',color:opt.t},ticks:{color:opt.t},grid:{color:opt.g}}}},opt.extra)})}
+let chart;
+function renderChart(){
+ if(chart)chart.destroy();
+ const cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink').trim(),mute=cs.getPropertyValue('--mute').trim();
+ chart=mkChart($('c-s'),{c1:mute,c2:'#f2b705',dash:[6,4],t:ink,g:'rgba(128,140,160,.25)',anim:{duration:400},extra:{responsive:true,maintainAspectRatio:false}})}
+function chartImg(){
+ const c=document.createElement('canvas');c.width=900;c.height=420;
+ const ch=mkChart(c,{c1:'#555',c2:'#000',dash:[6,4],t:'#111',g:'#ddd',anim:false,extra:{responsive:false,devicePixelRatio:1}});
+ const u=c.toDataURL('image/png');ch.destroy();return u}
+function renderDash(){
+ $('p-name').value=S.proj.name;$('p-loc').value=S.proj.loc;$('p-author').value=S.proj.author;
+ renderItems();renderWeeks();renderKPI();renderChart()}
+function refresh(){norm();save();renderItems();renderWeeks();renderKPI();renderChart();renderGantt()}
+
+/* ---------- Laporan ---------- */
+function renderReport(){
+ const r=calc(),st=status(r.spi),p=S.proj,P=esc(p.name);
+ const rows=CATS.map(c=>{const its=S.items.filter(i=>i.cat===c);if(!its.length)return'';
+  const sub=its.reduce((a,i)=>a+i.vol*i.price,0);
+  return `<tr><td colspan="6"><b>${c}</b></td></tr>`+its.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.desc)}</td><td>${esc(i.unit)}</td><td class="num">${i.vol.toLocaleString('id-ID')}</td><td class="num">${rp(i.price)}</td><td class="num">${rp(i.vol*i.price)}</td></tr>`).join('')+`<tr><td colspan="5">Subtotal ${c}</td><td class="num">${rp(sub)}</td></tr>`}).join('');
+ const spiTxt=r.last&&r.spi!=null
+  ?`Pada minggu ke-${r.last.w}, bobot rencana kumulatif tercatat ${f1(r.last.plan)}% dan realisasi ${f1(r.last.act)}%. Dengan total anggaran (BAC) ${rp(r.bac)}, diperoleh nilai rencana (PV) sebesar ${rp(r.pv)} dan nilai capaian (EV) sebesar ${rp(r.ev)}. Selisih jadwal (SV) adalah ${rp(r.sv)}, dan <i>Schedule Performance Index</i> (SPI) bernilai <b>${f2(r.spi)}</b>. ${r.spi>=1?'Nilai tersebut menunjukkan bahwa pelaksanaan pekerjaan sesuai atau lebih cepat dari jadwal yang direncanakan.':r.spi>=0.9?'Nilai tersebut menunjukkan keterlambatan ringan sehingga perlu dilakukan pemantauan lebih ketat pada pekerjaan kritis.':'Nilai tersebut menunjukkan keterlambatan yang signifikan sehingga diperlukan tindakan percepatan, misalnya penambahan tenaga kerja atau jam kerja.'}`
+  :'Data realisasi belum tersedia sehingga nilai SPI belum dapat dihitung.';
+ $('sheet').innerHTML=`
+ <section class="cover">
+  <div style="padding-top:20mm"><div style="font-size:13pt;letter-spacing:.04em">LAPORAN ANALISIS MANAJEMEN PROYEK KONSTRUKSI</div></div>
+  <h1>${P}</h1>
+  <div style="line-height:1.8"><div>Disusun oleh:</div><div><b>${esc(p.author)}</b></div><div>${esc(p.loc)}</div><div>${new Date().getFullYear()}</div></div>
+ </section>
+ <section class="chapter"><h2>BAB I<br>PENDAHULUAN</h2>
+  <h3>1.1 Latar Belakang</h3><p>Proyek ${P} berlokasi di ${esc(p.loc)} dan terdiri atas pekerjaan struktur, arsitektur, serta mekanikal dan elektrikal. Keberhasilan proyek konstruksi diukur dari ketepatan biaya, mutu, dan waktu, sehingga diperlukan pengendalian yang berbasis data kuantitatif.</p>
+  <h3>1.2 Rumusan Masalah</h3><p>Bagaimana rencana anggaran biaya proyek disusun, dan bagaimana kinerja jadwal pelaksanaannya dibandingkan dengan rencana berdasarkan Kurva S dan indeks kinerja jadwal?</p>
+  <h3>1.3 Tujuan</h3><p>Penelitian ini bertujuan menghitung rencana anggaran biaya (RAB), menyajikan Kurva S rencana dan realisasi, serta menganalisis kinerja jadwal menggunakan <i>Schedule Performance Index</i>.</p>
+  <h3>1.4 Batasan Masalah</h3><p>Analisis dibatasi pada aspek biaya rencana dan progres fisik mingguan secara kumulatif. Pajak, eskalasi harga, dan biaya tidak langsung tidak dibahas.</p></section>
+ <section class="chapter"><h2>BAB II<br>TINJAUAN PUSTAKA</h2>
+  <h3>2.1 Rencana Anggaran Biaya</h3><p>RAB merupakan perkiraan biaya yang dihitung dari volume setiap item pekerjaan dikalikan harga satuan pekerjaan, kemudian dijumlahkan menjadi total biaya proyek.</p>
+  <h3>2.2 Kurva S</h3><p>Kurva S adalah grafik hubungan antara waktu dan persentase kumulatif bobot pekerjaan. Bentuknya menyerupai huruf S karena laju pekerjaan rendah pada tahap awal, meningkat di tahap tengah, dan melambat menjelang akhir.</p>
+  <h3>2.3 Earned Value Management</h3><p>Metode <i>earned value</i> membandingkan nilai rencana (<i>planned value</i>, PV) dengan nilai capaian (<i>earned value</i>, EV). Indeks kinerja jadwal dihitung dengan rumus SPI = EV ÷ PV. Nilai SPI di atas 1 menandakan pekerjaan lebih cepat dari rencana, sedangkan nilai di bawah 1 menandakan keterlambatan.</p></section>
+ <section class="chapter"><h2>BAB III<br>METODOLOGI</h2>
+  <h3>3.1 Pengumpulan Data</h3><p>Data berupa daftar item pekerjaan, volume, harga satuan, serta persentase kemajuan fisik mingguan (rencana dan realisasi) yang diperoleh dari dokumen proyek.</p>
+  <h3>3.2 Tahapan Analisis</h3><p>Analisis dilakukan melalui tiga tahap: (1) penyusunan RAB, (2) penggambaran Kurva S rencana dan realisasi, dan (3) perhitungan PV, EV, dan SPI pada minggu peninjauan terakhir.</p></section>
+ <section class="chapter"><h2>BAB IV<br>ANALISIS DAN PEMBAHASAN</h2>
+  <h3>4.1 Rencana Anggaran Biaya</h3><p>Rekapitulasi RAB proyek disajikan pada Tabel 4.1. Total rencana anggaran biaya adalah <b>${rp(r.bac)}</b>.</p>
+  <div class="cap"><b>Tabel 4.1</b> Rencana Anggaran Biaya</div>
+  <table><thead><tr><th>No.</th><th>Uraian pekerjaan</th><th>Sat.</th><th>Volume</th><th>Harga satuan</th><th>Jumlah harga</th></tr></thead><tbody>${rows}<tr><td colspan="5"><b>TOTAL RAB</b></td><td class="num"><b>${rp(r.bac)}</b></td></tr><tr><td colspan="5">PPN 11%</td><td class="num">${rp(r.bac*.11)}</td></tr><tr><td colspan="5"><b>TOTAL + PPN</b></td><td class="num"><b>${rp(r.bac*1.11)}</b></td></tr></tbody></table>
+  <h3>4.2 Jadwal Pelaksanaan (Gantt)</h3><p>Jadwal disusun berdasarkan hubungan antar pekerjaan pada Gambar 4.1 dengan total durasi ${sched().end} minggu. Pekerjaan pada jalur kritis adalah ${esc(critTxt())}.</p><figure>${ganttSVG(RP)}<figcaption><b>Gambar 4.1</b> Jadwal Gantt (batang hitam = jalur kritis)</figcaption></figure>
+  <h3>4.3 Kurva S</h3><p>Perbandingan progres rencana dan realisasi per minggu ditunjukkan pada Gambar 4.2.</p>
+  <figure><img alt="Kurva S rencana dan realisasi" src="${chartImg()}"><figcaption><b>Gambar 4.2</b> Kurva S rencana dan realisasi</figcaption></figure>
+  <h3>4.4 Kinerja Jadwal (SPI)</h3><p>${spiTxt}</p>
+  <div class="keep"><div class="cap"><b>Tabel 4.2</b> Indikator kinerja jadwal</div>
+  <table><thead><tr><th>Indikator</th><th>Nilai</th></tr></thead><tbody><tr><td>BAC</td><td class="num">${rp(r.bac)}</td></tr><tr><td>PV</td><td class="num">${rp(r.pv)}</td></tr><tr><td>EV</td><td class="num">${rp(r.ev)}</td></tr><tr><td>SV</td><td class="num">${rp(r.sv)}</td></tr><tr><td>SPI</td><td class="num">${r.spi!=null?f2(r.spi):'-'}</td></tr><tr><td>Status</td><td class="num">${st.t}</td></tr></tbody></table></div></section>
+ <section class="chapter"><h2>BAB V<br>KESIMPULAN</h2>
+  <h3>5.1 Kesimpulan</h3><p>Total RAB proyek ${P} adalah ${rp(r.bac)}. ${r.spi!=null?`Berdasarkan peninjauan minggu ke-${r.last.w}, nilai SPI sebesar ${f2(r.spi)} menunjukkan status: ${st.t.toLowerCase()}.`:'Kinerja jadwal belum dapat disimpulkan karena data realisasi belum tersedia.'}</p>
+  <h3>5.2 Saran</h3><p>Pemantauan progres sebaiknya dilakukan secara berkala setiap minggu dan hasilnya dibandingkan dengan Kurva S rencana agar tindakan korektif dapat diambil lebih awal.</p></section>`}
+
+/* ---------- Events ---------- */
+function show(v){
+ const rep=v==='report';
+ $('view-dash').style.display=rep?'none':'';
+ $('view-report').style.display=rep?'block':'none';
+ $('tab-dash').setAttribute('aria-selected',!rep);$('tab-report').setAttribute('aria-selected',rep);
+ if(rep)renderReport();else renderChart()}
+$('tab-dash').onclick=()=>show('dash');$('tab-report').onclick=()=>show('report');
+$('b-print').onclick=()=>{renderReport();window.print()};
+['name','loc','author'].forEach(k=>$('p-'+k).addEventListener('input',e=>{S.proj[k]=e.target.value;save()}));
+$('f-item').onsubmit=e=>{e.preventDefault();
+ S.items.push({id:Date.now(),cat:$('i-cat').value,desc:$('i-desc').value.trim(),unit:$('i-unit').value.trim(),vol:+$('i-vol').value,price:+$('i-price').value});
+ e.target.reset();refresh();$('i-desc').focus()};
+$('t-rab').onclick=e=>{const d=e.target.dataset.del;if(d){S.items=S.items.filter(i=>String(i.id)!==d);refresh()}};
+$('f-week').onsubmit=e=>{e.preventDefault();
+ const w=+$('w-n').value,plan=+$('w-plan').value,a=$('w-act').value;
+ S.weeks=S.weeks.filter(x=>x.w!==w);S.weeks.push({w,plan,act:a===''?null:+a});
+ $('w-plan').value='';$('w-act').value='';refresh()};
+$('t-week').onclick=e=>{const d=e.target.dataset.wdel;if(d){S.weeks=S.weeks.filter(x=>String(x.w)!==d);refresh()}};
+$('b-reset').onclick=()=>{if(confirm('Ganti semua data dengan contoh proyek?')){S=seed();save();renderDash()}};
+$('b-gen').onclick=()=>{const n=Math.round(+$('g-dur').value);if(!(n>=2))return;
+ if(S.weeks.some(w=>w.plan>0)&&!confirm('Rencana mingguan yang ada akan diganti. Realisasi tetap disimpan. Lanjutkan?'))return;
+ const old={};S.weeks.forEach(w=>old[w.w]=w.act);
+ const g=x=>1/(1+Math.exp(-10*(x-.5))),a=g(0),b=g(1),f=x=>(g(x)-a)/(b-a);
+ S.weeks=Array.from({length:n},(_,i)=>({w:i+1,plan:Math.round(f((i+1)/n)*1000)/10,act:old[i+1]??null}));refresh()};
+const DP={ink:'var(--ink)',mute:'var(--mute)',line:'var(--line)',bar:'#4a78b8',crit:'#d64545'},RP={ink:'#111',mute:'#555',line:'#ccc',bar:'#999',crit:'#111'};
+function norm(){const D=[1,2,2,2,2,2,1,2],P=[null,0,1,1,2,4,5,2],seed8=S.items.length>=8&&S.items[0].id===1;
+ S.items.forEach((i,k)=>{if(i.d==null){i.d=seed8&&k<8?D[k]:2;i.pred=seed8&&k<8&&P[k]!=null?S.items[P[k]].id:null;i.s=1}})}
+function sched(){
+ const m={},ES={},LF={};S.items.forEach(i=>{m[i.id]=i;i.d=Math.max(1,Math.round(+i.d)||1)});
+ const st=(i,g=0)=>{if(ES[i.id]!=null)return ES[i.id];if(g>50)return 1;const p=m[i.pred];return ES[i.id]=Math.max(1,p&&p!==i?st(p,g+1)+p.d:(+i.s||1))};
+ S.items.forEach(i=>st(i));
+ const end=Math.max(1,...S.items.map(i=>ES[i.id]+i.d-1));
+ const lf=(i,g=0)=>{if(LF[i.id]!=null)return LF[i.id];if(g>50)return end;const sc=S.items.filter(x=>x!==i&&x.pred===i.id);return LF[i.id]=sc.length?Math.min(...sc.map(x=>lf(x,g+1)-x.d)):end};
+ return{end,rows:S.items.map(i=>{const s=ES[i.id],e=s+i.d-1;return{i,s,e,crit:lf(i)-e<=0}})}}
+function critTxt(){return sched().rows.filter(r=>r.crit).map(r=>r.i.desc).join(', ')||'-'}
+function ganttSVG(p){
+ const{rows,end}=sched(),L=190,C=26,H=24,T=26,W=L+end*C+6,Ht=T+rows.length*H+4;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${Ht}" width="${W}" style="max-width:100%;height:auto;font:11px 'IBM Plex Sans',Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact">`;
+ for(let k=1;k<=end+1;k++){const x=L+(k-1)*C;s+=`<line x1="${x}" x2="${x}" y1="${T-4}" y2="${Ht-4}" style="stroke:${p.line}"/>`;if(k<=end)s+=`<text x="${x+C/2}" y="${T-10}" text-anchor="middle" style="fill:${p.mute}">${k}</text>`}
+ rows.forEach((r,n)=>{const y=T+n*H,d=r.i.desc,nm=d.length>30?d.slice(0,29)+'…':d;
+  s+=`<text x="4" y="${y+H/2+4}" style="fill:${p.ink}">${esc(nm)}</text><rect x="${L+(r.s-1)*C+1}" y="${y+4}" width="${(r.e-r.s+1)*C-2}" height="${H-8}" rx="3" style="fill:${r.crit?p.crit:p.bar}"/>`});
+ return s+'</svg>'}
+function renderGantt(){
+ const{rows}=sched();$('gantt').innerHTML=ganttSVG(DP);
+ let h='<thead><tr><th>Uraian</th><th>Setelah pekerjaan</th><th style="width:90px">Mulai (M)</th><th style="width:90px">Durasi (mgg)</th><th>Jadwal</th></tr></thead><tbody>';
+ rows.forEach(r=>{const i=r.i;
+  h+=`<tr><td>${esc(i.desc)}</td><td><select data-gp="${i.id}"><option value="">- (mulai manual)</option>${S.items.filter(x=>x!==i).map(x=>`<option value="${x.id}"${String(i.pred)===String(x.id)?' selected':''}>${esc(x.desc)}</option>`).join('')}</select></td><td><input type="number" min="1" data-gs="${i.id}" value="${r.s}" ${i.pred?'disabled':''}></td><td><input type="number" min="1" data-gd="${i.id}" value="${i.d}"></td><td class="num" style="white-space:nowrap">M${r.s}–M${r.e}${r.crit?' <b style="color:var(--bad)">kritis</b>':''}</td></tr>`});
+ $('t-gantt').innerHTML=S.items.length?h+'</tbody>':'<tbody><tr><td style="padding:16px;color:var(--mute)">Tambahkan item RAB dulu untuk menyusun Gantt.</td></tr></tbody>'}
+$('t-gantt').onchange=e=>{const t=e.target,id=t.dataset.gp||t.dataset.gs||t.dataset.gd,it=S.items.find(x=>String(x.id)===id);if(!it)return;
+ if(t.dataset.gp)it.pred=t.value===''?null:+t.value;else if(t.dataset.gs)it.s=Math.max(1,Math.round(+t.value)||1);else it.d=Math.max(1,Math.round(+t.value)||1);refresh()};
+$('b-gplan').onclick=()=>{const{rows,end}=sched(),bac=calc().bac;if(!bac)return;
+ if(S.weeks.some(w=>w.plan>0)&&!confirm('Rencana mingguan akan diganti sesuai Gantt. Realisasi tetap disimpan. Lanjutkan?'))return;
+ const old={};S.weeks.forEach(w=>old[w.w]=w.act);let cum=0;const a=[];
+ for(let k=1;k<=end;k++){rows.forEach(r=>{if(k>=r.s&&k<=r.e)cum+=r.i.vol*r.i.price/bac/r.i.d});a.push({w:k,plan:Math.round(Math.min(cum,1)*1000)/10,act:old[k]??null})}
+ a[a.length-1].plan=100;S.weeks=a;refresh()};
+const _rd=renderDash;renderDash=()=>{norm();_rd();renderGantt()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if($('view-dash').style.display!=='none')renderChart()});
+renderDash();
+</script>
+</body>
+</html>
