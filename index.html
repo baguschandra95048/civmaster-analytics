@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{--bg:#eef1f4;--panel:#fff;--ink:#14233c;--mute:#5b6b80;--line:#cfd6df;--accent:#f2b705;--accent-ink:#14233c;--good:#17803d;--bad:#b42318;--warn:#a15c00;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -64,7 +64,75 @@ table.t td{padding:7px 8px;border-bottom:1px solid var(--line)}
  .sheet p{orphans:3;widows:3}
 }
 </style>
-</head>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet"><style id="mc">:root:root:root{--bg:#5b3a22;--panel:#c6c6c6;--ink:#1f1f1f;--mute:#4a4a4a;--line:#8a8a8a;--accent:#5da130;--accent-ink:#fff;--good:#14661a;--bad:#a30000;--warn:#7a4800;color-scheme:light}
+body{font-family:'VT323','Courier New',monospace;font-size:19px;line-height:1.25;background-color:#6b4528;background-image:linear-gradient(90deg,rgba(0,0,0,.14) 50%,transparent 0),linear-gradient(rgba(0,0,0,.1) 50%,transparent 0),radial-gradient(#8a5d37 2px,transparent 2.5px);background-size:32px 32px,32px 32px,16px 16px}
+header{background:#79553a!important;border-bottom:0!important;border-top:14px solid #5da130;box-shadow:0 6px 0 #3f2a17}
+header .pb-2{color:#fff;text-shadow:2px 2px 0 #3a2410}
+header .pb-2>div:first-child{font-family:'Press Start 2P',monospace;font-size:15px!important;font-weight:400!important}
+header .pb-2>div:first-child::before{content:"";display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:-4px;background:linear-gradient(#5da130 32%,#7a5230 32%);box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.25)}
+header .pb-2>div:last-child{color:#f0d9b5!important}
+.panel,#view-report>.no-print{background:var(--panel);border:4px solid;border-color:#fff #555 #555 #fff;border-radius:0;box-shadow:0 0 0 2px #000}
+#view-report>.no-print{padding:10px}
+.panel h2,.panel summary{font-family:'Press Start 2P',monospace;font-size:12px!important;line-height:1.7;font-weight:400!important}
+.lbl{color:#373737;font-size:16px}
+input,select{background:#101010;color:#f0f0f0;border:3px solid;border-color:#3a3a3a #e0e0e0 #e0e0e0 #3a3a3a;border-radius:0;font-size:19px;padding:4px 8px}
+input::placeholder{color:#9a9a9a}input:disabled{opacity:.55}
+.btn,.btn2,.tab,.x{font-family:'Press Start 2P',monospace;font-size:10px;font-weight:400;border-radius:0;line-height:1.5}
+.btn{background:#5da130;color:#fff;border:3px solid;border-color:#8fd05a #2b5410 #2b5410 #8fd05a;padding:10px 12px;text-shadow:2px 2px 0 #1f3a0b;box-shadow:0 0 0 2px #000}
+.btn2{background:#7d7d7d;color:#fff;border:3px solid;border-color:#bdbdbd #3a3a3a #3a3a3a #bdbdbd;padding:10px 12px;text-shadow:2px 2px 0 #333;box-shadow:0 0 0 2px #000}
+.btn:hover,.btn2:hover{filter:brightness(1.12)}.btn:active,.btn2:active{transform:translateY(2px)}
+.tab{background:#8b8b8b;color:#fff;border:3px solid #000;border-bottom:0;margin-right:4px;padding:10px 14px;text-shadow:2px 2px 0 #333}
+.tab[aria-selected="true"]{background:#c6c6c6;color:#1f1f1f;text-shadow:none;border-bottom-color:#c6c6c6}
+table.t th{font-family:'Press Start 2P',monospace;font-size:9px;font-weight:400;color:#373737;border-bottom:3px solid #555}
+table.t td{border-bottom:2px solid #9a9a9a}
+.kpi{border-right:3px solid #8a8a8a}
+.kpi b{font-family:'Press Start 2P',monospace;font-size:15px;font-weight:400}
+#k-status{font-size:11px!important}
+.x{background:#a30000;color:#fff;border:2px solid #000;width:26px;height:26px;padding:0}
+[style*="font-size:12px"],[style*="font-size:13px"]{font-size:16px!important}
+html,body{overflow-x:hidden}
+.kpi{min-width:0;padding:12px 14px}
+.kpi b,#k-status{font-family:'VT323','Courier New',monospace;font-size:28px!important;line-height:1.05;font-weight:400;overflow-wrap:anywhere;color:var(--ink)}
+#k-status{font-size:24px!important}
+.kpi .lbl{font-size:16px;margin-bottom:4px}
+table.t th{font-family:'VT323','Courier New',monospace;font-size:17px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;padding:8px 10px}
+table.t td{padding:7px 10px;vertical-align:middle}
+table.t td.num,table.t th.num{white-space:nowrap}
+.scroll-x>table.t{min-width:720px}
+#t-gantt select{min-width:170px}
+#t-gantt input,#t-week input{min-width:72px}
+input,select{min-width:0}
+.btn,.btn2{font-size:9px;white-space:normal;line-height:1.6}
+.tab{font-size:9px;white-space:nowrap}
+.panel h2{font-size:11px!important}
+header .pb-2>div:first-child{font-size:13px!important;line-height:1.5}
+#evm>div{flex-wrap:wrap;gap:2px 12px}
+#evm dd{font-size:21px;overflow-wrap:anywhere}
+#xp-t{font-size:20px}
+.panel details,.panel summary{overflow-wrap:anywhere}
+@media(max-width:640px){body{font-size:18px}.btn,.btn2{width:100%}.kpi b{font-size:24px!important}.panel{border-width:3px}}
+:root:root:root{--panel:#2d2d32;--ink:#f4f4f4;--mute:#d6d6dc;--line:#66666e;--good:#8cff8c;--bad:#ff8a8a;--warn:#ffd24d;color-scheme:dark}
+body{color:#f4f4f4;font-size:21px}
+.panel,#view-report>.no-print{background:#2d2d32;color:#f4f4f4;border-color:#6d6d75 #141418 #141418 #6d6d75;box-shadow:0 0 0 3px #000}
+.panel h2,.panel summary{color:#ffd24d;text-shadow:2px 2px 0 #000;font-size:12px!important}
+.lbl{color:#e8e8ee;font-size:18px}
+[style*="font-size:12px"],[style*="font-size:13px"]{font-size:18px!important}
+input,select{background:#0f0f12;color:#fff;border-color:#000 #8a8a92 #8a8a92 #000;font-size:21px;padding:5px 9px}
+select option{background:#0f0f12;color:#fff}
+input::placeholder{color:#a8a8b0}
+table.t th{color:#ffd24d;border-bottom:3px solid #6d6d75;font-size:18px}
+table.t td{border-bottom:2px solid #4a4a52;font-size:20px}
+.kpi{border-right:3px solid #4a4a52}
+.kpi b,#k-status{color:#fff}
+.kpi b{text-shadow:2px 2px 0 #000}
+.tab{background:#4a4a52;color:#fff;font-size:10px}
+.tab[aria-selected="true"]{background:#2d2d32;color:#ffd24d;border-bottom-color:#2d2d32;text-shadow:2px 2px 0 #000}
+.btn,.btn2{font-size:10px}
+.btn2{background:#6a6a72;border-color:#a5a5ad #2a2a30 #2a2a30 #a5a5ad}
+#xp-t,#evm dd{color:#fff}
+#evm dd{font-size:23px}
+@media print{body{background-image:none!important}}
+</style></head>
 <body>
 <header class="no-print" style="background:var(--panel);border-bottom:1px solid var(--line)">
  <div class="max-w-6xl mx-auto px-4 pt-3 flex flex-wrap items-end justify-between gap-2">
@@ -82,10 +150,12 @@ table.t td{padding:7px 8px;border-bottom:1px solid var(--line)}
  <section class="panel p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
   <div class="md:col-span-2"><label class="lbl" for="p-name">Nama proyek</label><input id="p-name"></div>
   <div><label class="lbl" for="p-loc">Lokasi</label><input id="p-loc"></div>
-  <div><label class="lbl" for="p-author">Penyusun</label><input id="p-author"></div>
+  <div><label class="lbl" for="p-author">Penyusun</label><input id="p-author"></div><div class="md:col-span-2"><label class="lbl" for="p-reg">Wilayah harga (kota/kabupaten, provinsi)</label><input id="p-reg" placeholder="Kota Semarang, Jawa Tengah"></div><div><label class="lbl" for="p-idx">Indeks harga wilayah</label><input id="p-idx" type="number" min="0.1" max="5" step="0.01"></div><div><label class="lbl" for="p-src">Sumber harga</label><input id="p-src" placeholder="HSPK Kota Semarang 2026"></div><div class="md:col-span-4 flex flex-wrap items-end gap-2"><div style="width:200px"><label class="lbl" for="c-a">IKK daerah proyek</label><input id="c-a" type="number" step="0.01" placeholder="105.94"></div><div style="width:230px"><label class="lbl" for="c-b">IKK daerah asal harga acuan</label><input id="c-b" type="number" step="0.01" placeholder="102.1"></div><button class="btn2" type="button" id="b-ikk">Hitung indeks</button><span id="ikk-r" style="flex:1;min-width:200px"></span></div><p class="md:col-span-4" style="font-size:12px;color:var(--mute)">Harga satuan yang Anda ketik adalah harga acuan (misalnya dari HSPK atau AHSP daerah Anda). Harga yang dipakai = harga acuan × indeks. Indeks 1,00 berarti tanpa penyesuaian; isi 1,08 jika harga wilayah proyek 8% di atas acuan.</p>
  </section>
 
  <details class="panel p-4"><summary style="cursor:pointer;font-weight:600">Cara pakai (4 langkah)</summary><ol style="margin:10px 0 0 18px;list-style:decimal;line-height:1.7"><li>Isi nama proyek, lokasi, dan penyusun di bagian atas.</li><li>Tambah item pekerjaan di RAB. Total, bobot, dan PPN 11% terhitung otomatis.</li><li>Di Progres mingguan, klik “Buat kurva rencana otomatis” atau isi persen rencana per minggu, lalu isi realisasi tiap minggu berjalan.</li><li>Buka tab Laporan, cek hasilnya, lalu klik “Ekspor PDF” dan pilih “Simpan sebagai PDF”.</li></ol></details>
+ <div class="panel p-3 flex flex-wrap items-center gap-2"><button class="btn" type="button" id="b-xlsx">Ekspor Excel</button><button class="btn2" type="button" id="b-docx">Ekspor Word</button><button class="btn2" type="button" id="b-imp">Impor Excel</button><input type="file" id="f-imp" accept=".xlsx,.xls,.csv" style="display:none"><span id="msg" style="color:var(--mute);flex:1;min-width:200px">Impor memakai kolom: Kategori, Uraian, Satuan, Volume, Harga.</span></div>
+ <div class="panel p-3"><div class="flex justify-between"><span style="font-family:'Press Start 2P',monospace;font-size:10px">XP PROGRES PROYEK</span><span id="xp-t">0%</span></div><div style="height:18px;margin-top:8px;background:#373737;border:2px solid #000"><div id="xp-f" style="height:100%;width:0;background:linear-gradient(#a5ff4f,#5fcf17)"></div></div></div>
  <section class="panel grid grid-cols-2 md:grid-cols-4" aria-label="Ringkasan">
   <div class="kpi"><span class="lbl">Total RAB</span><b id="k-bac">-</b></div>
   <div class="kpi"><span class="lbl">Progres aktual / rencana</span><b id="k-prog">-</b></div>
@@ -136,7 +206,7 @@ table.t td{padding:7px 8px;border-bottom:1px solid var(--line)}
 <div id="view-report" style="display:none">
  <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-4">
   <p style="color:var(--mute)">Pratinjau A4. Data RAB, Kurva S, dan SPI diambil dari dasbor.</p>
-  <button class="btn" id="b-print">Ekspor PDF</button>
+  <span class="flex gap-2"><button class="btn2" id="b-docx2" type="button">Ekspor Word</button><button class="btn" id="b-print">Ekspor PDF</button></span>
  </div>
  <article class="sheet" id="sheet"></article>
 </div>
@@ -261,7 +331,7 @@ function renderReport(){
   <h3>3.1 Pengumpulan Data</h3><p>Data berupa daftar item pekerjaan, volume, harga satuan, serta persentase kemajuan fisik mingguan (rencana dan realisasi) yang diperoleh dari dokumen proyek.</p>
   <h3>3.2 Tahapan Analisis</h3><p>Analisis dilakukan melalui tiga tahap: (1) penyusunan RAB, (2) penggambaran Kurva S rencana dan realisasi, dan (3) perhitungan PV, EV, dan SPI pada minggu peninjauan terakhir.</p></section>
  <section class="chapter"><h2>BAB IV<br>ANALISIS DAN PEMBAHASAN</h2>
-  <h3>4.1 Rencana Anggaran Biaya</h3><p>Rekapitulasi RAB proyek disajikan pada Tabel 4.1. Total rencana anggaran biaya adalah <b>${rp(r.bac)}</b>.</p>
+  <h3>4.1 Rencana Anggaran Biaya</h3><p>Rekapitulasi RAB proyek disajikan pada Tabel 4.1. Total rencana anggaran biaya adalah <b>${rp(r.bac)}</b>.${regNote()}</p>
   <div class="cap"><b>Tabel 4.1</b> Rencana Anggaran Biaya</div>
   <table><thead><tr><th>No.</th><th>Uraian pekerjaan</th><th>Sat.</th><th>Volume</th><th>Harga satuan</th><th>Jumlah harga</th></tr></thead><tbody>${rows}<tr><td colspan="5"><b>TOTAL RAB</b></td><td class="num"><b>${rp(r.bac)}</b></td></tr><tr><td colspan="5">PPN 11%</td><td class="num">${rp(r.bac*.11)}</td></tr><tr><td colspan="5"><b>TOTAL + PPN</b></td><td class="num"><b>${rp(r.bac*1.11)}</b></td></tr></tbody></table>
   <h3>4.2 Jadwal Pelaksanaan (Gantt)</h3><p>Jadwal disusun berdasarkan hubungan antar pekerjaan pada Gambar 4.1 dengan total durasi ${sched().end} minggu. Pekerjaan pada jalur kritis adalah ${esc(critTxt())}.</p><figure>${ganttSVG(RP)}<figcaption><b>Gambar 4.1</b> Jadwal Gantt (batang hitam = jalur kritis)</figcaption></figure>
@@ -330,7 +400,90 @@ $('b-gplan').onclick=()=>{const{rows,end}=sched(),bac=calc().bac;if(!bac)return;
  const old={};S.weeks.forEach(w=>old[w.w]=w.act);let cum=0;const a=[];
  for(let k=1;k<=end;k++){rows.forEach(r=>{if(k>=r.s&&k<=r.e)cum+=r.i.vol*r.i.price/bac/r.i.d});a.push({w:k,plan:Math.round(Math.min(cum,1)*1000)/10,act:old[k]??null})}
  a[a.length-1].plan=100;S.weeks=a;refresh()};
-const _rd=renderDash;renderDash=()=>{norm();_rd();renderGantt()};
+const _norm=norm;norm=function(){_norm();S.items.forEach(i=>{if(i.base==null)i.base=i.price;i.price=Math.round(i.base*(+S.proj.idx||1))})};
+function regNote(){const p=S.proj;return(p.reg||p.src)?` Harga satuan mengacu pada ${esc(p.src||'daftar harga yang digunakan')} untuk wilayah ${esc(p.reg||'proyek')} dengan indeks harga ${f2(+p.idx||1)} terhadap harga acuan.`:''}
+function fillReg(){$('p-reg').value=S.proj.reg||'';$('p-idx').value=S.proj.idx||1;$('p-src').value=S.proj.src||''}
+$('p-reg').oninput=e=>{S.proj.reg=e.target.value;save()};
+$('p-src').oninput=e=>{S.proj.src=e.target.value;save()};
+$('p-idx').onchange=e=>{S.proj.idx=Math.min(5,Math.max(.1,+e.target.value||1));refresh();fillReg()};
+const say=t=>{$('msg').textContent=t;if($('view-dash').style.display==='none'){try{alert(t)}catch(e){}}};
+let DL=null;try{window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+async function saveFile(name,data){if(!DL){say('Unduhan tidak tersedia di tampilan ini. Buka tautan aplikasi di browser.');return}
+ try{await DL.save({filename:name,data});say('Tersimpan: '+name)}catch(e){say(e&&e.code==='declined'?'Dibatalkan.':'Gagal menyimpan ('+((e&&e.code)||'error')+').')}}
+const _kpi=renderKPI;renderKPI=()=>{_kpi();const l=calc().last,v=l?Math.min(100,l.act):0;$('xp-f').style.width=v+'%';$('xp-t').textContent=f1(v)+'%'};
+/* Excel */
+function sheetData(){const r=calc(),idx=+S.proj.idx||1;
+ const a=[['Kategori','Uraian','Satuan','Volume','Harga acuan (Rp)','Indeks','Harga satuan (Rp)','Jumlah (Rp)']];
+ S.items.forEach(i=>a.push([i.cat,i.desc,i.unit,i.vol,i.base,idx,i.price,i.vol*i.price]));
+ a.push([],['','Total RAB','','','','','',r.bac],['','PPN 11%','','','','','',Math.round(r.bac*.11)],['','Total + PPN','','','','','',Math.round(r.bac*1.11)]);
+ const g=[['Pekerjaan','Mulai (minggu)','Selesai (minggu)','Durasi','Jalur kritis'],...sched().rows.map(x=>[x.i.desc,x.s,x.e,x.i.d,x.crit?'Ya':'Tidak'])];
+ const w=[['Minggu','Rencana (%)','Realisasi (%)','SPI'],...[...S.weeks].sort((p,q)=>p.w-q.w).map(x=>[x.w,x.plan,x.act==null?'':x.act,x.act!=null&&x.plan>0?+(x.act/x.plan).toFixed(3):''])];
+ return[['RAB',a],['Jadwal',g],['Progres',w]]}
+$('b-xlsx').onclick=()=>{if(!window.XLSX){say('Library Excel gagal dimuat.');return}
+ const wb=XLSX.utils.book_new();
+ sheetData().forEach(([n,d])=>{const ws=XLSX.utils.aoa_to_sheet(d);ws['!cols']=d[0].map((_,k)=>({wch:(n==='RAB'&&k===1)||(n==='Jadwal'&&k===0)?34:16}));XLSX.utils.book_append_sheet(wb,ws,n)});
+ saveFile('CivMaster-RAB.xlsx',new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})))};
+$('b-imp').onclick=()=>$('f-imp').click();
+$('f-imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!window.XLSX){say('Library Excel gagal dimuat.');return}
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  const pick=(r,ks)=>{for(const k of Object.keys(r)){const n=k.toLowerCase().trim();if(ks.some(x=>n.includes(x)))return r[k]}return''};
+  const num=v=>{const n=typeof v==='number'?v:parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(n)?null:n};
+  let add=0,upd=0;
+  rows.forEach(r=>{const desc=String(pick(r,['uraian','pekerjaan','item','nama'])).trim();if(!desc)return;
+   const vol=num(pick(r,['volume','vol'])),pr=num(pick(r,['harga','price'])),unit=String(pick(r,['satuan'])).trim(),cat=String(pick(r,['kategori','divisi'])).trim();
+   const ex=S.items.find(i=>i.desc.toLowerCase()===desc.toLowerCase());
+   if(ex){if(vol!=null)ex.vol=vol;if(pr!=null)ex.base=pr;if(unit)ex.unit=unit;upd++}
+   else if(vol!=null&&pr!=null){S.items.push({id:Date.now()+add,cat:CATS.includes(cat)?cat:'Lain-lain',desc,unit:unit||'ls',vol,base:pr,price:pr,d:2,pred:null,s:1});add++}});
+  refresh();say('Impor selesai: '+add+' item baru, '+upd+' diperbarui.')}
+ catch(err){say('File tidak terbaca. Pakai kolom: Kategori, Uraian, Satuan, Volume, Harga.')}};
+/* Word (.docx) dari pratinjau laporan */
+const media=[],X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const isBlk=n=>n.nodeType===1&&/^(DIV|P|H1|H2|H3|TABLE|FIGURE|SECTION)$/.test(n.tagName);
+const run=(t,st)=>'<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'+(st.b?'<w:b/>':'')+(st.i?'<w:i/>':'')+'<w:sz w:val="'+(st.sz||24)+'"/></w:rPr><w:t xml:space="preserve">'+X(t)+'</w:t></w:r>';
+function runs(n,st){let o='';n.childNodes.forEach(c=>{if(c.nodeType===3){const t=c.textContent.replace(/\s+/g,' ');if(t.trim())o+=run(t,st)}
+ else if(c.nodeType===1){if(c.tagName==='BR'){o+='<w:r><w:br/></w:r>';return}const s=Object.assign({},st);if(/^(B|STRONG)$/.test(c.tagName))s.b=1;if(/^(I|EM)$/.test(c.tagName))s.i=1;o+=runs(c,s)}});return o}
+const para=(inner,o)=>{o=o||{};return'<w:p><w:pPr>'+(o.pb?'<w:pageBreakBefore/>':'')+(o.keep?'<w:keepNext/>':'')+'<w:spacing w:before="'+(o.bf||0)+'" w:after="'+(o.af==null?120:o.af)+'" w:line="'+(o.ln||360)+'" w:lineRule="auto"/><w:jc w:val="'+(o.jc||'both')+'"/></w:pPr>'+inner+'</w:p>'};
+async function svgPng(svg){const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,im=new Image();
+ await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))});
+ const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return{url:c.toDataURL('image/png'),w:W,h:H}}
+async function imgD(g){try{await g.decode()}catch(e){}return{url:g.src,w:g.naturalWidth||900,h:g.naturalHeight||420}}
+function pic(d){const id=media.length+1,cx=5760000,cy=Math.round(cx*d.h/d.w);media.push(d.url.split(',')[1]);
+ return'<w:p><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+id+'" name="Gambar '+id+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="g'+id+'.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+(id+10)+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'}
+function tbl(t){const rows=[...t.rows],nc=Math.max(...rows.map(r=>[...r.cells].reduce((a,c)=>a+(c.colSpan||1),0)));
+ const L=Array(nc).fill(6);rows.forEach(r=>{let k=0;[...r.cells].forEach(c=>{const sp=c.colSpan||1;if(sp===1)L[k]=Math.max(L[k],Math.min(38,c.textContent.trim().length));k+=sp})});
+ const tot=L.reduce((a,b)=>a+b,0),W=L.map(v=>Math.floor(9000*v/tot));
+ const bd=['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:space="0" w:color="333333"/>').join('');
+ let o='<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>'+bd+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+W.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>';
+ rows.forEach((r,ri)=>{o+='<w:tr><w:trPr><w:cantSplit/>'+(ri===0?'<w:tblHeader/>':'')+'</w:trPr>';let k=0;
+  [...r.cells].forEach(c=>{const sp=c.colSpan||1,w=W.slice(k,k+sp).reduce((a,b)=>a+b,0),th=c.tagName==='TH';k+=sp;
+   o+='<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(sp>1?'<w:gridSpan w:val="'+sp+'"/>':'')+(th?'<w:shd w:val="clear" w:color="auto" w:fill="E9E9E9"/>':'')+'</w:tcPr>'+para(runs(c,{sz:20,b:th}),{jc:c.classList.contains('num')?'right':'left',af:0,ln:260})+'</w:tc>'});o+='</w:tr>'});
+ return o+'</w:tbl>'}
+async function walk(el){let out='';for(const n of el.childNodes){if(n.nodeType!==1)continue;const t=n.tagName;
+ if(t==='H1')out+=para(runs(n,{b:1,sz:40}),{jc:'center',af:200});
+ else if(t==='H2')out+=para(runs(n,{b:1,sz:28}),{jc:'center',af:240,pb:n.parentNode.classList.contains('chapter'),keep:1});
+ else if(t==='H3')out+=para(runs(n,{b:1}),{jc:'left',bf:200,af:80,keep:1});
+ else if(t==='P')out+=para(runs(n,{}),{});
+ else if(t==='TABLE')out+=tbl(n)+para('',{af:60});
+ else if(t==='FIGURE'){const g=n.querySelector('svg,img');if(g)out+=pic(g.tagName.toLowerCase()==='svg'?await svgPng(g):await imgD(g));const fc=n.querySelector('figcaption');if(fc)out+=para(runs(fc,{sz:20}),{jc:'center'})}
+ else if(t==='DIV'||t==='SECTION'){if([...n.childNodes].some(isBlk))out+=await walk(n);else if(n.textContent.trim()){const cap=n.classList.contains('cap');out+=para(runs(n,cap?{sz:20}:{}),{jc:(cap||n.closest('.cover'))?'center':'both'})}}}
+ return out}
+async function makeDocx(){media.length=0;renderReport();const body=await walk($('sheet')),z=new JSZip(),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ z.file('[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/_rels/document.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+media.map((_,i)=>'<Relationship Id="rId'+(i+11)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/g'+(i+1)+'.png"/>').join('')+'</Relationships>');
+ media.forEach((b,i)=>z.file('word/media/g'+(i+1)+'.png',b,{base64:true}));
+ z.file('word/document.xml',H+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1134" w:bottom="1417" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>');
+ return z.generateAsync({type:'uint8array'})}
+const docx=async()=>{if(!window.JSZip){say('Library Word gagal dimuat.');return}say('Menyusun Word...');try{await saveFile('Laporan-CivMaster.docx',await makeDocx())}catch(e){say('Gagal membuat Word.')}};
+$('b-docx').onclick=docx;$('b-docx2').onclick=docx;
+$('b-ikk').onclick=()=>{const a=parseFloat($('c-a').value),b=parseFloat($('c-b').value);
+ if(!(a>0)||!(b>0)){$('ikk-r').textContent='Isi kedua angka IKK dulu.';return}
+ const v=Math.min(5,Math.max(.1,Math.round(a/b*100)/100));S.proj.idx=v;refresh();fillReg();
+ $('ikk-r').textContent='Indeks = '+f2(a)+' / '+f2(b)+' = '+f2(v)+'. Sudah dipakai di RAB.'};
+const _rd=renderDash;renderDash=()=>{norm();_rd();fillReg();renderGantt()};
+
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if($('view-dash').style.display!=='none')renderChart()});
 renderDash();
 </script>
