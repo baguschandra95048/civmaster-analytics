@@ -131,6 +131,25 @@ table.t td{border-bottom:2px solid #4a4a52;font-size:20px}
 .btn2{background:#6a6a72;border-color:#a5a5ad #2a2a30 #2a2a30 #a5a5ad}
 #xp-t,#evm dd{color:#fff}
 #evm dd{font-size:23px}
+header{position:relative}
+header::after{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(90deg,#3f7a1b 0 8px,#4f8f25 8px 16px)}
+.panel h2::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;background:#ffd24d;box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.45)}
+.panel{transition:transform .12s}
+.kpi:nth-child(1) .lbl::before{content:"\1F9F1  "}
+.kpi:nth-child(2) .lbl::before{content:"\26CF\FE0F  "}
+.kpi:nth-child(3) .lbl::before{content:"\2764\FE0F  "}
+.kpi:nth-child(4) .lbl::before{content:"\1F9ED  "}
+#hearts{font-size:19px;letter-spacing:1px;margin-top:6px;line-height:1;text-shadow:1px 1px 0 #000}
+table.t tbody tr:nth-child(even) td{background:rgba(255,255,255,.04)}
+table.t tbody tr:hover td{background:#3c3c46}
+#gantt rect{stroke:#000;stroke-width:1.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd24d;outline-offset:2px}
+::-webkit-scrollbar{height:14px;width:14px}
+::-webkit-scrollbar-track{background:#141418}
+::-webkit-scrollbar-thumb{background:#8a8a92;border:3px solid #141418}
+#xp{box-shadow:inset 0 3px 0 rgba(0,0,0,.5)}
+#xp-f{background-image:linear-gradient(#b8ff6a,#5fcf17),repeating-linear-gradient(90deg,transparent 0 14px,rgba(0,0,0,.25) 14px 16px);background-blend-mode:normal;transition:width .5s}
+main{padding-bottom:48px}
 @media print{body{background-image:none!important}}
 </style></head>
 <body>
@@ -408,8 +427,8 @@ $('p-src').oninput=e=>{S.proj.src=e.target.value;save()};
 $('p-idx').onchange=e=>{S.proj.idx=Math.min(5,Math.max(.1,+e.target.value||1));refresh();fillReg()};
 const say=t=>{$('msg').textContent=t;if($('view-dash').style.display==='none'){try{alert(t)}catch(e){}}};
 let DL=null;try{window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
-async function saveFile(name,data){if(!DL){say('Unduhan tidak tersedia di tampilan ini. Buka tautan aplikasi di browser.');return}
- try{await DL.save({filename:name,data});say('Tersimpan: '+name)}catch(e){say(e&&e.code==='declined'?'Dibatalkan.':'Gagal menyimpan ('+((e&&e.code)||'error')+').')}}
+async function saveFile(name,data){if(!DL){try{const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('Diunduh: '+name)}catch(e){say('Unduhan gagal: '+((e&&e.message)||e))}return}
+ try{await DL.save({filename:name,data});say('Tersimpan: '+name)}catch(e){const c=e&&e.code,M={declined:'Dibatalkan.',host_unavailable:'Aplikasi HP tidak bisa menyimpan file. Buka tautan di browser komputer.',unavailable:'Unduhan tidak tersedia di tampilan ini. Buka tautan artifact di browser.',rate_limited:'Tunggu sebentar, lalu klik lagi.'};say(M[c]||('Gagal menyimpan (kode: '+(c||'error')+').'))}}
 const _kpi=renderKPI;renderKPI=()=>{_kpi();const l=calc().last,v=l?Math.min(100,l.act):0;$('xp-f').style.width=v+'%';$('xp-t').textContent=f1(v)+'%'};
 /* Excel */
 function sheetData(){const r=calc(),idx=+S.proj.idx||1;
@@ -476,12 +495,15 @@ async function makeDocx(){media.length=0;renderReport();const body=await walk($(
  media.forEach((b,i)=>z.file('word/media/g'+(i+1)+'.png',b,{base64:true}));
  z.file('word/document.xml',H+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1134" w:bottom="1417" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>');
  return z.generateAsync({type:'uint8array'})}
-const docx=async()=>{if(!window.JSZip){say('Library Word gagal dimuat.');return}say('Menyusun Word...');try{await saveFile('Laporan-CivMaster.docx',await makeDocx())}catch(e){say('Gagal membuat Word.')}};
+const docx=async()=>{if(!window.JSZip){say('Library Word gagal dimuat.');return}say('Menyusun Word...');try{await saveFile('Laporan-CivMaster.docx',await makeDocx())}catch(e){say('Gagal membuat Word: '+((e&&e.message)||e))}};
 $('b-docx').onclick=docx;$('b-docx2').onclick=docx;
 $('b-ikk').onclick=()=>{const a=parseFloat($('c-a').value),b=parseFloat($('c-b').value);
  if(!(a>0)||!(b>0)){$('ikk-r').textContent='Isi kedua angka IKK dulu.';return}
  const v=Math.min(5,Math.max(.1,Math.round(a/b*100)/100));S.proj.idx=v;refresh();fillReg();
  $('ikk-r').textContent='Indeks = '+f2(a)+' / '+f2(b)+' = '+f2(v)+'. Sudah dipakai di RAB.'};
+const _kpi2=renderKPI;renderKPI=()=>{_kpi2();const p=$('k-spi').parentNode;let h=$('hearts');if(!h){h=document.createElement('div');h.id='hearts';h.setAttribute('aria-hidden','true');p.appendChild(h)}
+ const r=calc(),n=r.spi==null?0:Math.max(0,Math.min(10,Math.round(r.spi*10)));
+ h.innerHTML='<span style="color:#ff4040">'+'♥'.repeat(n)+'</span><span style="color:#4a4a52">'+'♥'.repeat(10-n)+'</span>'};
 const _rd=renderDash;renderDash=()=>{norm();_rd();fillReg();renderGantt()};
 
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if($('view-dash').style.display!=='none')renderChart()});
